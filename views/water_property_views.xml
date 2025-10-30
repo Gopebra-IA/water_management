@@ -1,0 +1,240 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de árbol -->
+    <record id="view_water_property_tree" model="ir.ui.view">
+        <field name="name">water.property.tree</field>
+        <field name="model">water.property</field>
+        <field name="arch" type="xml">
+            <tree string="Propiedades" decoration-muted="state=='inactive'" decoration-success="state=='active'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="address"/>
+                <field name="active_meter_id"/>
+                <field name="route_id"/>
+                <field name="property_type"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista de formulario -->
+    <record id="view_water_property_form" model="ir.ui.view">
+        <field name="name">water.property.form</field>
+        <field name="model">water.property</field>
+        <field name="arch" type="xml">
+            <form string="Propiedad">
+                <header>
+                    <button name="action_activate" string="Activar" type="object" 
+                            class="btn-primary" states="inactive"/>
+                    <button name="action_deactivate" string="Desactivar" type="object" 
+                            states="active"/>
+                    <field name="state" widget="statusbar" statusbar_visible="active,inactive"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_meters" type="object" class="oe_stat_button" icon="fa-tachometer">
+                            <field name="meter_count" widget="statinfo" string="Contadores"/>
+                        </button>
+                        <button name="action_view_readings" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="reading_count" widget="statinfo" string="Lecturas"/>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="invoice_count" widget="statinfo" string="Facturas"/>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Inactiva" bg_color="bg-danger" 
+                            attrs="{'invisible': [('state', '!=', 'inactive')]}"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="code" class="oe_inline" readonly="1"/>
+                            <field name="name" class="oe_inline" placeholder="Nombre de la propiedad"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Información General">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="property_type"/>
+                            <field name="places"/>
+                            <field name="surface"/>
+                        </group>
+                        <group string="Ubicación">
+                            <field name="address" placeholder="Dirección completa"/>
+                            <field name="city"/>
+                            <field name="zip"/>
+                            <field name="state_id"/>
+                            <field name="country_id"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Ruta y Sector">
+                            <field name="route_id"/>
+                            <field name="sector"/>
+                            <field name="reading_order"/>
+                        </group>
+                        <group string="Contador Activo">
+                            <field name="active_meter_id" options="{'no_create': True}"/>
+                            <field name="installation_date"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Coordenadas GPS">
+                        <group>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                        </group>
+                        <group>
+                            <button name="action_open_map" string="Ver en Mapa" type="object" 
+                                    icon="fa-map-marker" class="oe_highlight"
+                                    attrs="{'invisible': ['|', ('latitude', '=', False), ('longitude', '=', False)]}"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Contadores">
+                            <field name="meter_ids" nolabel="1">
+                                <tree>
+                                    <field name="serial_number"/>
+                                    <field name="brand"/>
+                                    <field name="model"/>
+                                    <field name="diameter"/>
+                                    <field name="installation_date"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        
+                        <page string="Lecturas Recientes">
+                            <field name="reading_ids" nolabel="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="reading_date"/>
+                                    <field name="reading_value"/>
+                                    <field name="consumption"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        
+                        <page string="Facturas">
+                            <field name="invoice_ids" nolabel="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+                                    <field name="period_start_date"/>
+                                    <field name="period_end_date"/>
+                                    <field name="amount_total"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        
+                        <page string="Notas">
+                            <field name="notes" placeholder="Observaciones sobre la propiedad..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Kanban -->
+    <record id="view_water_property_kanban" model="ir.ui.view">
+        <field name="name">water.property.kanban</field>
+        <field name="model">water.property</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="address"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="code"/> - <field name="name"/>
+                                    </strong>
+                                </div>
+                                <span class="float-right badge badge-pill" 
+                                      t-attf-class="badge-{{record.state.raw_value == 'active' ? 'success' : 'secondary'}}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="partner_id"/>
+                                <br/>
+                                <field name="address"/>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <field name="active_meter_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Vista de búsqueda -->
+    <record id="view_water_property_search" model="ir.ui.view">
+        <field name="name">water.property.search</field>
+        <field name="model">water.property</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Propiedades">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="address"/>
+                <field name="route_id"/>
+                <field name="active_meter_id"/>
+                
+                <filter string="Activas" name="active" domain="[('state', '=', 'active')]"/>
+                <filter string="Inactivas" name="inactive" domain="[('state', '=', 'inactive')]"/>
+                
+                <separator/>
+                <filter string="Con Contador" name="with_meter" domain="[('active_meter_id', '!=', False)]"/>
+                <filter string="Sin Contador" name="without_meter" domain="[('active_meter_id', '=', False)]"/>
+                
+                <separator/>
+                <group expand="0" string="Agrupar Por">
+                    <filter string="Cliente" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Ruta" name="group_route" context="{'group_by': 'route_id'}"/>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="action_water_property" model="ir.actions.act_window">
+        <field name="name">Propiedades</field>
+        <field name="res_model">water.property</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear una nueva propiedad
+            </p>
+            <p>
+                Las propiedades representan los lugares donde se suministra agua.
+                Cada propiedad puede tener uno o más contadores asociados.
+            </p>
+        </field>
+    </record>
+</odoo>

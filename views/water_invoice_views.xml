@@ -1,0 +1,150 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de árbol -->
+    <record id="view_water_invoice_tree" model="ir.ui.view">
+        <field name="name">water.invoice.tree</field>
+        <field name="model">water.invoice</field>
+        <field name="arch" type="xml">
+            <tree string="Facturas" 
+                  decoration-success="state=='posted'" 
+                  decoration-info="state=='draft'"
+                  decoration-muted="state=='cancelled'">
+                <field name="name"/>
+                <field name="invoice_date"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="period_start_date"/>
+                <field name="period_end_date"/>
+                <field name="consumption_total"/>
+                <field name="amount_untaxed" sum="Total sin impuestos"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="payment_state" widget="badge" 
+                       decoration-success="payment_state == 'paid'"
+                       decoration-warning="payment_state == 'partial'"
+                       decoration-danger="payment_state == 'not_paid'"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'posted'"
+                       decoration-info="state == 'draft'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista de formulario -->
+    <record id="view_water_invoice_form" model="ir.ui.view">
+        <field name="name">water.invoice.form</field>
+        <field name="model">water.invoice</field>
+        <field name="arch" type="xml">
+            <form string="Factura de Agua">
+                <header>
+                    <button name="action_post" string="Publicar" type="object" 
+                            class="btn-primary" states="draft"/>
+                    <button name="action_cancel" string="Cancelar" type="object" 
+                            states="draft,posted" confirm="¿Está seguro de cancelar esta factura?"/>
+                    <button name="action_reset_to_draft" string="Restablecer a Borrador" type="object" 
+                            states="cancelled"/>
+                    <button name="action_create_account_move" string="Crear Asiento Contable" type="object" 
+                            class="btn-warning" states="posted" 
+                            attrs="{'invisible': [('account_move_id', '!=', False)]}"/>
+                    <button name="action_register_payment" string="Registrar Pago" type="object" 
+                            class="btn-success" states="posted" 
+                            attrs="{'invisible': [('payment_state', '=', 'paid')]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_readings" type="object" 
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="reading_count" widget="statinfo" string="Lecturas"/>
+                        </button>
+                        <button name="action_view_account_move" type="object" 
+                                class="oe_stat_button" icon="fa-book"
+                                attrs="{'invisible': [('account_move_id', '=', False)]}">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Asiento</span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Pagada" bg_color="bg-success" 
+                            attrs="{'invisible': [('payment_state', '!=', 'paid')]}"/>
+                    <widget name="web_ribbon" title="Cancelada" bg_color="bg-danger" 
+                            attrs="{'invisible': [('state', '!=', 'cancelled')]}"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Cliente">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="meter_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Fechas">
+                            <field name="invoice_date"/>
+                            <field name="due_date"/>
+                            <field name="billing_period_id"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Período de Consumo">
+                        <group>
+                            <field name="period_start_date"/>
+                            <field name="previous_reading"/>
+                        </group>
+                        <group>
+                            <field name="period_end_date"/>
+                            <field name="current_reading"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Consumo">
+                            <field name="consumption_total"/>
+                            <field name="consumption_days"/>
+                            <field name="average_daily_consumption" readonly="1"/>
+                        </group>
+                        <group string="Estado de Pago">
+                            <field name="payment_state" widget="badge"/>
+                            <field name="payment_date" attrs="{'invisible': [('payment_state', '!=', 'paid')]}"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Líneas de Factura">
+                            <field name="line_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="tariff_id"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit" widget="monetary"/>
+                                    <field name="discount"/>
+                                    <field name="tax_ids" widget="many2many_tags"/>
+                                    <field name="price_subtotal" widget="monetary"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_untaxed" widget="monetary"/>
+                                <field name="amount_tax" widget="monetary"/>
+                                <div class="oe_subtotal_footer_separator oe_inline">
+                                    <label for="amount_total"/>
+                                </div>
+                                <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary"/>
+                            </group>
+                        </page>
+                        
+                        <page string="Lecturas Asociadas">
+                            <field name="reading_ids" nolabel="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="reading_date"/>
+                                    <field name="reading_value"/>
+                                    <field name="consumption"/>
+                                    <field name="state"/>
+                                </tree>
+                            

@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de árbol -->
+    <record id="view_water_meter_change_tree" model="ir.ui.view">
+        <field name="name">water.meter.change.tree</field>
+        <field name="model">water.meter.change</field>
+        <field name="arch" type="xml">
+            <tree string="Cambios de Contador" 
+                  decoration-success="state=='done'" 
+                  decoration-info="state=='draft'"
+                  decoration-muted="state=='cancelled'">
+                <field name="name"/>
+                <field name="change_date"/>
+                <field name="property_id"/>
+                <field name="old_meter_id"/>
+                <field name="new_meter_id"/>
+                <field name="reason"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista de formulario -->
+    <record id="view_water_meter_change_form" model="ir.ui.view">
+        <field name="name">water.meter.change.form</field>
+        <field name="model">water.meter.change</field>
+        <field name="arch" type="xml">
+            <form string="Cambio de Contador">
+                <header>
+                    <button name="action_confirm" string="Confirmar Cambio" type="object" 
+                            class="btn-primary" states="draft"/>
+                    <button name="action_done" string="Completar" type="object" 
+                            class="btn-success" states="confirmed"/>
+                    <button name="action_cancel" string="Cancelar" type="object" 
+                            states="draft,confirmed" confirm="¿Está seguro de cancelar este cambio?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Completado" bg_color="bg-success" 
+                            attrs="{'invisible': [('state', '!=', 'done')]}"/>
+                    <widget name="web_ribbon" title="Cancelado" bg_color="bg-danger" 
+                            attrs="{'invisible': [('state', '!=', 'cancelled')]}"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Información General">
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                            <field name="change_date"/>
+                            <field name="technician_id"/>
+                        </group>
+                        <group string="Motivo">
+                            <field name="reason"/>
+                            <field name="reason_description" 
+                                   attrs="{'invisible': [('reason', '!=', 'other')]}"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Contador Antiguo">
+                        <group>
+                            <field name="old_meter_id" options="{'no_create': True}"/>
+                            <field name="old_meter_serial"/>
+                            <field name="old_meter_brand"/>
+                        </group>
+                        <group>
+                            <field name="old_meter_reading"/>
+                            <field name="old_meter_state"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Contador Nuevo">
+                        <group>
+                            <field name="new_meter_id" options="{'no_create': True}"/>
+                            <field name="new_meter_serial"/>
+                            <field name="new_meter_brand"/>
+                        </group>
+                        <group>
+                            <field name="new_meter_initial_reading"/>
+                            <field name="new_meter_installation_date"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Verificación">
+                        <group>
+                            <field name="verification_photo" widget="image" class="oe_avatar"/>
+                        </group>
+                        <group>
+                            <field name="verified" widget="boolean_toggle"/>
+                            <field name="verified_by_id" attrs="{'invisible': [('verified', '=', False)]}"/>
+                            <field name="verification_date" attrs="{'invisible': [('verified', '=', False)]}"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Observaciones">
+                            <field name="notes" placeholder="Observaciones del cambio de contador..."/>
+                        </page>
+                        
+                        <page string="Costos" attrs="{'invisible': [('state', 'in', ['draft', 'cancelled'])]}">
+                            <group>
+                                <group>
+                                    <field name="labor_cost" widget="monetary"/>
+                                    <field name="material_cost" widget="monetary"/>
+                                </group>
+                                <group>
+                                    <field name="transport_cost" widget="monetary"/>
+                                    <field name="total_cost" widget="monetary" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Información Técnica">
+                            <group>
+                                <group>
+                                    <field name="work_order_number"/>
+                                    <field name="scheduled_date"/>
+                                </group>
+                                <group>
+                                    <field name="completion_date"/>
+                                    <field name="duration_hours"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                    
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Kanban -->
+    <record id="view_water_meter_change_kanban" model="ir.ui.view">
+        <field name="name">water.meter.change.kanban</field>
+        <field name="model">water.meter.change</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" default_group_by="state">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="change_date"/>
+                <field name="reason"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                </div>
+                                <span class="float-right badge badge-pill" 
+                                      t-attf-class="badge-{{record.state.raw_value == 'done' ? 'success' : 'info'}}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="property_id"/>
+                                <br/>
+                                Fecha:

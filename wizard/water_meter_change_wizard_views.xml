@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Wizard: Cambiar Contador -->
+    <record id="view_water_meter_change_wizard_form" model="ir.ui.view">
+        <field name="name">water.meter.change.wizard.form</field>
+        <field name="model">water.meter.change.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cambiar Contador">
+                <sheet>
+                    <group>
+                        <group string="Propiedad">
+                            <field name="property_id"/>
+                            <field name="old_meter_id"/>
+                            <field name="old_meter_reading"/>
+                        </group>
+                        <group string="Información del Cambio">
+                            <field name="change_date"/>
+                            <field name="reason"/>
+                            <field name="technician_id"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Motivo">
+                        <field name="reason_description" nolabel="1" placeholder="Descripción detallada..."/>
+                    </group>
+                    
+                    <group string="Nuevo Contador">
+                        <field name="create_new_meter"/>
+                    </group>
+                    
+                    <group attrs="{'invisible': [('create_new_meter', '=', False)]}">
+                        <group string="Datos del Nuevo Contador">
+                            <field name="new_meter_serial"/>
+                            <field name="new_meter_diameter"/>
+                            <field name="new_meter_brand"/>
+                            <field name="new_meter_model"/>
+                            <field name="new_meter_type"/>
+                            <field name="new_meter_initial_reading"/>
+                        </group>
+                    </group>
+                    
+                    <group attrs="{'invisible': [('create_new_meter', '=', True)]}">
+                        <field name="new_meter_id" domain="[('state', '=', 'draft')]"/>
+                        <field name="new_meter_initial_reading"/>
+                    </group>
+                    
+                    <group>
+                        <group string="Costes">
+                            <field name="cost"/>
+                            <field name="invoice_customer"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Notas">
+                            <field name="notes" nolabel="1" placeholder="Observaciones adicionales..."/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_change_meter" string="Realizar Cambio" type="object" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

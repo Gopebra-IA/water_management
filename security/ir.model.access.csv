@@ -1,0 +1,13 @@
+﻿id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_water_property_user,water.property.user,model_water_property,water_group_user,1,1,1,0
+access_water_property_manager,water.property.manager,model_water_property,water_group_manager,1,1,1,1
+access_water_meter_user,water.meter.user,model_water_meter,water_group_user,1,1,1,0
+access_water_meter_manager,water.meter.manager,model_water_meter,water_group_manager,1,1,1,1
+access_water_reading_user,water.reading.user,model_water_reading,water_group_user,1,1,1,0
+access_water_reading_manager,water.reading.manager,model_water_reading,water_group_manager,1,1,1,1
+access_water_tariff_user,water.tariff.user,model_water_tariff,water_group_user,1,0,0,0
+access_water_tariff_manager,water.tariff.manager,model_water_tariff,water_group_manager,1,1,1,1
+access_water_invoice_user,water.invoice.user,model_water_invoice,water_group_user,1,1,1,0
+access_water_invoice_manager,water.invoice.manager,model_water_invoice,water_group_manager,1,1,1,1
+access_water_meter_change_user,water.meter.change.user,model_water_meter_change,water_group_user,1,1,1,0
+access_water_meter_change_manager,water.meter.change.manager,model_water_meter_change,water_group_manager,1,1,1,1

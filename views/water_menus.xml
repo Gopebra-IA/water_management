@@ -1,0 +1,93 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú Principal -->
+    <menuitem id="menu_water_management_root"
+              name="Gestión de Agua"
+              sequence="10"
+              web_icon="water_management,static/description/icon.png"/>
+
+    <!-- Menú Operaciones -->
+    <menuitem id="menu_water_operations"
+              name="Operaciones"
+              parent="menu_water_management_root"
+              sequence="10"/>
+
+    <menuitem id="menu_water_readings"
+              name="Lecturas"
+              parent="menu_water_operations"
+              action="action_water_reading"
+              sequence="10"/>
+
+    <menuitem id="menu_water_invoices"
+              name="Facturas"
+              parent="menu_water_operations"
+              action="action_water_invoice"
+              sequence="20"/>
+
+    <menuitem id="menu_water_meter_changes"
+              name="Cambios de Contadores"
+              parent="menu_water_operations"
+              action="action_water_meter_change"
+              sequence="30"/>
+
+    <!-- Menú Configuración -->
+    <menuitem id="menu_water_configuration"
+              name="Configuración"
+              parent="menu_water_management_root"
+              sequence="20"/>
+
+    <menuitem id="menu_water_properties"
+              name="Propiedades"
+              parent="menu_water_configuration"
+              action="action_water_property"
+              sequence="10"/>
+
+    <menuitem id="menu_water_meters"
+              name="Contadores"
+              parent="menu_water_configuration"
+              action="action_water_meter"
+              sequence="20"/>
+
+    <menuitem id="menu_water_tariffs"
+              name="Tarifas"
+              parent="menu_water_configuration"
+              action="action_water_tariff"
+              sequence="30"/>
+
+    <menuitem id="menu_water_routes"
+              name="Rutas"
+              parent="menu_water_configuration"
+              action="action_water_route"
+              sequence="40"/>
+
+    <menuitem id="menu_water_billing_periods"
+              name="Períodos de Facturación"
+              parent="menu_water_configuration"
+              action="action_water_billing_period"
+              sequence="50"/>
+
+    <!-- Menú Clientes -->
+    <menuitem id="menu_water_customers"
+              name="Clientes"
+              parent="menu_water_management_root"
+              action="action_water_customers"
+              sequence="30"/>
+
+    <!-- Menú Importar/Exportar -->
+    <menuitem id="menu_water_import_export"
+              name="Importar/Exportar"
+              parent="menu_water_management_root"
+              sequence="40"/>
+
+    <menuitem id="menu_water_import_readings"
+              name="Importar Lecturas"
+              parent="menu_water_import_export"
+              action="action_water_reading_import_wizard"
+              sequence="10"/>
+
+    <menuitem id="menu_water_generate_invoices"
+              name="Generar Facturas"
+              parent="menu_water_import_export"
+              action="action_water_invoice_generate_wizard"
+              sequence="20"/>
+</odoo>

@@ -1,0 +1,182 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de árbol -->
+    <record id="view_water_reading_tree" model="ir.ui.view">
+        <field name="name">water.reading.tree</field>
+        <field name="model">water.reading</field>
+        <field name="arch" type="xml">
+            <tree string="Lecturas" 
+                  decoration-success="state=='validated'" 
+                  decoration-info="state=='draft'"
+                  decoration-warning="has_anomaly==True"
+                  decoration-muted="state=='cancelled'">
+                <field name="name"/>
+                <field name="reading_date"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="meter_id"/>
+                <field name="reading_value"/>
+                <field name="consumption"/>
+                <field name="has_anomaly" invisible="1"/>
+                <field name="anomaly_type" attrs="{'invisible': [('has_anomaly', '=', False)]}"/>
+                <field name="invoiced" widget="boolean_toggle"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista de formulario -->
+    <record id="view_water_reading_form" model="ir.ui.view">
+        <field name="name">water.reading.form</field>
+        <field name="model">water.reading</field>
+        <field name="arch" type="xml">
+            <form string="Lectura">
+                <header>
+                    <button name="action_validate" string="Validar" type="object" 
+                            class="btn-primary" states="draft"/>
+                    <button name="action_cancel" string="Cancelar" type="object" 
+                            states="draft,validated" confirm="¿Está seguro de cancelar esta lectura?"/>
+                    <button name="action_reset_to_draft" string="Restablecer a Borrador" type="object" 
+                            states="cancelled"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,validated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" 
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                attrs="{'invisible': [('invoice_id', '=', False)]}">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Factura</span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Anomalía" bg_color="bg-warning" 
+                            attrs="{'invisible': [('has_anomaly', '=', False)]}"/>
+                    <widget name="web_ribbon" title="Facturada" bg_color="bg-success" 
+                            attrs="{'invisible': [('invoiced', '=', False)]}"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Información General">
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                            <field name="meter_id" options="{'no_create': True}"/>
+                            <field name="reading_date"/>
+                        </group>
+                        <group string="Ruta y Período">
+                            <field name="route_id"/>
+                            <field name="billing_period_id"/>
+                            <field name="reader_id"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Lectura">
+                            <field name="previous_reading_value" readonly="1"/>
+                            <field name="reading_value"/>
+                            <field name="consumption" readonly="1"/>
+                            <field name="consumption_to_invoice" readonly="1"/>
+                        </group>
+                        <group string="Estado del Contador">
+                            <field name="meter_state"/>
+                            <field name="visited" widget="boolean_toggle"/>
+                            <field name="photo" widget="image" class="oe_avatar"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Período de Consumo">
+                        <group>
+                            <field name="period_start_date"/>
+                            <field name="previous_reading_id"/>
+                        </group>
+                        <group>
+                            <field name="period_end_date"/>
+                            <field name="days_between_readings" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Anomalías" attrs="{'invisible': [('has_anomaly', '=', False)]}">
+                        <group>
+                            <field name="has_anomaly" invisible="1"/>
+                            <field name="anomaly_type"/>
+                            <field name="anomaly_description"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Facturación" attrs="{'invisible': [('invoiced', '=', False)]}">
+                        <group>
+                            <field name="invoiced" invisible="1"/>
+                            <field name="invoice_id"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Observaciones">
+                            <field name="notes" placeholder="Observaciones de la lectura..."/>
+                        </page>
+                        
+                        <page string="Información Técnica">
+                            <group>
+                                <group>
+                                    <field name="gps_latitude"/>
+                                    <field name="gps_longitude"/>
+                                </group>
+                                <group>
+                                    <field name="reading_method"/>
+                                    <field name="reading_source"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Kanban -->
+    <record id="view_water_reading_kanban" model="ir.ui.view">
+        <field name="name">water.reading.kanban</field>
+        <field name="model">water.reading</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="reading_date"/>
+                <field name="property_id"/>
+                <field name="reading_value"/>
+                <field name="consumption"/>
+                <field name="state"/>
+                <field name="has_anomaly"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                </div>
+                                <span class="float-right badge badge-pill" 
+                                      t-attf-class="badge-{{record.state.raw_value == 'validated' ? 'success' : 'info'}}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="property_id"/>
+                                <br/>
+                                Fecha: <field name="reading_date"/>
+                                <br/>
+                                Lectura: <field name="reading_value"/> m³
+                                <br/>
+                                Consumo: <field name="consumption"/> m³

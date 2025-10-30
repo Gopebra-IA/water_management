@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista formulario extendida de res.partner -->
+    <record id="view_partner_form_water" model="ir.ui.view">
+        <field name="name">res.partner.form.water</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales_purchases']" position="after">
+                <page string="Gestión de Agua" attrs="{'invisible': [('is_water_customer', '=', False)]}">
+                    <group>
+                        <group string="Información de Agua">
+                            <field name="is_water_customer"/>
+                            <field name="water_customer_code"/>
+                            <field name="water_customer_type"/>
+                            <field name="water_payment_method"/>
+                        </group>
+                        <group string="Datos Bancarios">
+                            <field name="water_bank_account"/>
+                            <field name="water_direct_debit"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Estadísticas">
+                        <group>
+                            <field name="water_property_count"/>
+                            <field name="water_active_meters"/>
+                        </group>
+                        <group>
+                            <field name="water_total_consumption"/>
+                            <field name="water_pending_amount" widget="monetary"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Propiedades">
+                            <field name="water_property_ids" nolabel="1">
+                                <tree>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="address"/>
+                                    <field name="active_meter_id"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Facturas">
+                            <field name="water_invoice_ids" nolabel="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+                                    <field name="amount_total"/>
+                                    <field name="payment_state"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notas de Agua">
+                            <field name="water_notes" placeholder="Observaciones sobre el servicio de agua..."/>
+                        </page>
+                    </notebook>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vista de lista con filtro de clientes de agua -->
+    <record id="view_partner_tree_water" model="ir.ui.view">
+        <field name="name">res.partner.tree.water</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="decoration-info">is_water_customer == True</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Acción para clientes de agua -->
+    <record id="action_water_customers" model="ir.actions.act_window">
+        <field name="name">Clientes de Agua</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('is_water_customer', '=', True)]</field>
+        <field name="context">{'default_is_water_customer': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear un nuevo cliente de agua
+            </p>
+            <p>
+                Los clientes de agua pueden tener múltiples propiedades con suministro.
+            </p>
+        </field>
+    </record>
+</odoo>

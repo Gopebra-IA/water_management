@@ -1,0 +1,130 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de árbol -->
+    <record id="view_water_tariff_tree" model="ir.ui.view">
+        <field name="name">water.tariff.tree</field>
+        <field name="model">water.tariff</field>
+        <field name="arch" type="xml">
+            <tree string="Tarifas" decoration-success="active==True" decoration-muted="active==False">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="tariff_type"/>
+                <field name="fixed_fee" widget="monetary"/>
+                <field name="unit_price" widget="monetary"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista de formulario -->
+    <record id="view_water_tariff_form" model="ir.ui.view">
+        <field name="name">water.tariff.form</field>
+        <field name="model">water.tariff</field>
+        <field name="arch" type="xml">
+            <form string="Tarifa">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" 
+                                   options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Archivada" bg_color="bg-danger" 
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Nombre de la tarifa"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Información General">
+                            <field name="code"/>
+                            <field name="tariff_type"/>
+                            <field name="calculation_method"/>
+                        </group>
+                        <group string="Vigencia">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Precios Base">
+                        <group>
+                            <field name="fixed_fee" widget="monetary"/>
+                            <field name="unit_price" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="min_consumption"/>
+                            <field name="max_consumption"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Tramos de Consumo" attrs="{'invisible': [('calculation_method', '!=', 'tiered')]}">
+                            <field name="tier_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="from_m3"/>
+                                    <field name="to_m3"/>
+                                    <field name="price_per_m3" widget="monetary"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        
+                        <page string="Aplicación">
+                            <group>
+                                <group string="Tipos de Propiedad">
+                                    <field name="apply_to_residential"/>
+                                    <field name="apply_to_commercial"/>
+                                    <field name="apply_to_industrial"/>
+                                    <field name="apply_to_public"/>
+                                </group>
+                                <group string="Configuración">
+                                    <field name="apply_fixed_fee_per_place"/>
+                                    <field name="apply_fixed_fee_per_month"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Descripción">
+                            <field name="description" placeholder="Descripción detallada de la tarifa..."/>
+                        </page>
+                        
+                        <page string="Notas">
+                            <field name="notes" placeholder="Notas internas..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Kanban -->
+    <record id="view_water_tariff_kanban" model="ir.ui.view">
+        <field name="name">water.tariff.kanban</field>
+        <field name="model">water.tariff</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="tariff_type"/>
+                <field name="fixed_fee"/>
+                <field name="unit_price"/>
+                <field name="active"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        
