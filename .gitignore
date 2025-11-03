@@ -1,1 +1,13 @@
 models/res_partner.py
+
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+.idea/
+.vscode/
+*.log
+.DS_Store
+*.egg-info/
+dist/
+build/
